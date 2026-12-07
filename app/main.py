@@ -1,23 +1,34 @@
 import os
+import time
 from fastapi import FastAPI
+from fastapi.responses import PlainTextResponse
 
-app = FastAPI(title="Cloud Native API", version="1.0.0")
-request_count = 0
+app = FastAPI(title="Cloud SRE Demo API", version="1.0.0")
+START_TIME = time.time()
+REQUEST_COUNT = 0
 
 @app.get("/")
 def read_root():
-    global request_count
-    request_count += 1
+    global REQUEST_COUNT
+    REQUEST_COUNT += 1
     return {
         "service": "cloud-api",
         "status": "running",
-        "environment": os.getenv("APP_ENV", "production")
+        "pod": os.getenv("HOSTNAME", "local"),
     }
 
 @app.get("/health")
 def health_check():
     return {"status": "healthy"}
 
-@app.get("/metrics")
+@app.get("/metrics", response_class=PlainTextResponse)
 def metrics():
-    return f"# HELP cloud_api_requests_total Total HTTP requests\n# TYPE cloud_api_requests_total counter\ncloud_api_requests_total {request_count}\n"
+    uptime = round(time.time() - START_TIME, 2)
+    return (
+        "# HELP cloud_api_requests_total Total HTTP requests to root endpoint\n"
+        "# TYPE cloud_api_requests_total counter\n"
+        f"cloud_api_requests_total {REQUEST_COUNT}\n"
+        "# HELP cloud_api_uptime_seconds Application uptime in seconds\n"
+        "# TYPE cloud_api_uptime_seconds gauge\n"
+        f"cloud_api_uptime_seconds {uptime}\n"
+    )

@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloud-api
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/simongzvz/k8s-gitops-observability.git
+    targetRevision: main
+    path: charts/cloud-api
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cloud-api
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,6 @@
+kubeconfig.yaml
+*.tfstate
+*.tfstate.*
+.terraform/
+terraform.tfvars
+.DS_Store

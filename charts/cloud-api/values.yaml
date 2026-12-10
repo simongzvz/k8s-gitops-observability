@@ -1,13 +1,28 @@
 replicaCount: 2
 
 image:
-  repository: ghcr.io/simongzvz/cloud-api
+  repository: ghcr.io/simongzvz/k8s-gitops-observability
   pullPolicy: Always
-  tag: "v1.0.0"
+  tag: "latest"
 
-imagePullSecrets: []
-nameOverride: ""
-fullnameOverride: ""
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 60
 
 serviceAccount:
   create: true
@@ -15,57 +30,13 @@ serviceAccount:
   annotations: {}
   name: ""
 
-podAnnotations: {}
-podLabels: {}
-podSecurityContext: {}
-securityContext: {}
-
-service:
-  type: ClusterIP
-  port: 80
-  targetPort: 8000
-
 ingress:
   enabled: false
   className: ""
   annotations: {}
   hosts:
-    - host: cloud-api.local
+    - host: chart-example.local
       paths:
         - path: /
           pathType: ImplementationSpecific
   tls: []
-
-resources:
-  requests:
-    cpu: 100m
-    memory: 128Mi
-  limits:
-    cpu: 300m
-    memory: 256Mi
-
-livenessProbe:
-  httpGet:
-    path: /health
-    port: http
-  initialDelaySeconds: 5
-  periodSeconds: 10
-
-readinessProbe:
-  httpGet:
-    path: /health
-    port: http
-  initialDelaySeconds: 3
-  periodSeconds: 5
-
-env:
-  APP_ENV: "production"
-
-autoscaling:
-  enabled: false
-
-volumes: []
-volumeMounts: []
-nodeSelector: {}
-tolerations: []
-affinity: {}

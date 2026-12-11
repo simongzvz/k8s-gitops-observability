@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "cloud-api.fullname" . }}
+  labels:
+    {{- include "cloud-api.labels" . | nindent 4 }}
+    release: monitoring
+spec:
+  groups:
+    - name: cloud-api.rules
+      rules:
+        - alert: CloudApiDown
+          expr: up{job="cloud-api"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "cloud-api Pod ist nicht erreichbar"
+            description: "Der Endpoint {{ "{{" }} $labels.instance {{ "}}" }} antwortet seit über 1 Minute nicht mehr auf Prometheus-Scrapes."
+        - alert: CloudApiPodCrashLooping
+          expr: rate(kube_pod_container_status_restarts_total{namespace="cloud-api"}[5m]) > 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "cloud-api Container startet wiederholt neu"
+            description: "Pod {{ "{{" }} $labels.pod {{ "}}" }} im Namespace cloud-api hat Neustarts in den letzten 5 Minuten."
